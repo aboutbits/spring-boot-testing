@@ -22,6 +22,7 @@ import lombok.With;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.validation.annotation.Validated;
@@ -201,6 +202,25 @@ class ValidationAssertTest {
     }
 
     public record NestedParameter() {
+
+    }
+
+    public record ParameterWithSingleValueRange(
+            @Min(5) @Max(5) int value
+    ) {
+
+    }
+
+    public record ParameterWithFixedSize(
+            @Size(min = 4, max = 4) String value
+    ) {
+
+    }
+
+    public record ParameterWithFixedLengthPassword(
+            @ValidPassword(minLength = 8, maxLength = 8)
+            String password
+    ) {
 
     }
 
@@ -744,6 +764,90 @@ class ValidationAssertTest {
                             String.class
                     ).isEnabled()
             );
+        }
+    }
+
+    @Nested
+    class IntervalBounds {
+        @Test
+        @DisplayName("When min is greater than max, then between throws")
+        void when_min_is_greater_than_max_then_between_throws() {
+            // given
+            var parameter = new ParameterWithSingleValueRange(5);
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.between("value", 5, -3) // when
+            ).withMessage("min must not be greater than max [property=value, min=5, max=-3]");
+        }
+
+        @Test
+        @DisplayName("When min equals max, then between passes")
+        void when_min_equals_max_then_between_passes() {
+            // given
+            var parameter = new ParameterWithSingleValueRange(5);
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.between("value", 5, 5)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("When minSize is greater than maxSize, then size minMax throws")
+        void when_min_size_is_greater_than_max_size_then_size_min_max_throws() {
+            // given
+            var parameter = new ParameterWithFixedSize("abcd");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation().size("value");
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.minMax(8, 2) // when
+            ).withMessage("minSize must not be greater than maxSize [property=value, minSize=8, maxSize=2]");
+        }
+
+        @Test
+        @DisplayName("When minSize equals maxSize, then size minMax passes")
+        void when_min_size_equals_max_size_then_size_min_max_passes() {
+            // given
+            var parameter = new ParameterWithFixedSize("abcd");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.size("value").minMax(4, 4)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("When minLength is greater than maxLength, then validPassword throws")
+        void when_min_length_is_greater_than_max_length_then_valid_password_throws() {
+            // given
+            var parameter = new ParameterWithFixedLengthPassword("passwor1");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.validPassword("password", 8, 5) // when
+            ).withMessage("minLength must not be greater than maxLength [property=password, minLength=8, maxLength=5]");
+        }
+
+        @Test
+        @DisplayName("When minLength equals maxLength, then validPassword passes")
+        void when_min_length_equals_max_length_then_valid_password_passes() {
+            // given
+            var parameter = new ParameterWithFixedLengthPassword("passwor1");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.validPassword("password", 8, 8)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
         }
     }
 
