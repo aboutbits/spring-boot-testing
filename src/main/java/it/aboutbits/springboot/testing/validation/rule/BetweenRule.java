@@ -15,7 +15,7 @@ public interface BetweenRule<V extends BaseRuleBuilder<?>> extends ValidationRul
     default V between(String property, long min, long max) {
         if (min > max) {
             throw new IllegalArgumentException(
-                    "min must not be greater than max [property=%s, min=%d, max=%d]".formatted(
+                    "min must not be greater than max [property=%s, min=%s, max=%s]".formatted(
                             property,
                             min,
                             max

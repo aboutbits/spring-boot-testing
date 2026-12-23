@@ -50,7 +50,7 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
 
             if (minSize > maxSize) {
                 throw new IllegalArgumentException(
-                        "minSize must not be greater than maxSize [property=%s, minSize=%d, maxSize=%d]".formatted(
+                        "minSize must not be greater than maxSize [property=%s, minSize=%s, maxSize=%s]".formatted(
                                 property,
                                 minSize,
                                 maxSize
@@ -70,7 +70,7 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
         private void checkNotNegative(String boundName, long size) {
             if (size < 0) {
                 throw new IllegalArgumentException(
-                        "%s must not be negative [property=%s, %s=%d]".formatted(boundName, property, boundName, size)
+                        "%s must not be negative [property=%s, %s=%s]".formatted(boundName, property, boundName, size)
                 );
             }
         }

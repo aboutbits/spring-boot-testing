@@ -15,19 +15,19 @@ public interface ValidPasswordRule<V extends BaseRuleBuilder<?>> extends Validat
     default V validPassword(String property, long minLength, long maxLength) {
         if (minLength < 0) {
             throw new IllegalArgumentException(
-                    "minLength must not be negative [property=%s, minLength=%d]".formatted(property, minLength)
+                    "minLength must not be negative [property=%s, minLength=%s]".formatted(property, minLength)
             );
         }
 
         if (maxLength < 0) {
             throw new IllegalArgumentException(
-                    "maxLength must not be negative [property=%s, maxLength=%d]".formatted(property, maxLength)
+                    "maxLength must not be negative [property=%s, maxLength=%s]".formatted(property, maxLength)
             );
         }
 
         if (minLength > maxLength) {
             throw new IllegalArgumentException(
-                    "minLength must not be greater than maxLength [property=%s, minLength=%d, maxLength=%d]".formatted(
+                    "minLength must not be greater than maxLength [property=%s, minLength=%s, maxLength=%s]".formatted(
                             property,
                             minLength,
                             maxLength
