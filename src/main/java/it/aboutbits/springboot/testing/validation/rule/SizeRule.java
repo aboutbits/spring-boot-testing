@@ -41,6 +41,16 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
 
         @CheckReturnValue
         public V minMax(long minSize, long maxSize) {
+            if (minSize > maxSize) {
+                throw new IllegalArgumentException(
+                        "minSize must not be greater than maxSize [property=%s, minSize=%d, maxSize=%d]".formatted(
+                                property,
+                                minSize,
+                                maxSize
+                        )
+                );
+            }
+
             parent.addRule(
                     new Rule(property, SizeLessThanValueSource.class, minSize)
             );

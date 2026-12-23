@@ -13,6 +13,16 @@ import org.jspecify.annotations.NullMarked;
 public interface BetweenRule<V extends BaseRuleBuilder<?>> extends ValidationRulesData {
     @CheckReturnValue
     default V between(String property, long min, long max) {
+        if (min > max) {
+            throw new IllegalArgumentException(
+                    "min must not be greater than max [property=%s, min=%d, max=%d]".formatted(
+                            property,
+                            min,
+                            max
+                    )
+            );
+        }
+
         addRule(
                 new Rule(property, BiggerThanValueSource.class, max)
         );
