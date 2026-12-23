@@ -13,6 +13,18 @@ import org.jspecify.annotations.NullMarked;
 public interface ValidPasswordRule<V extends BaseRuleBuilder<?>> extends ValidationRulesData {
     @CheckReturnValue
     default V validPassword(String property, long minLength, long maxLength) {
+        if (minLength < 0) {
+            throw new IllegalArgumentException(
+                    "minLength must not be negative [property=%s, minLength=%d]".formatted(property, minLength)
+            );
+        }
+
+        if (maxLength < 0) {
+            throw new IllegalArgumentException(
+                    "maxLength must not be negative [property=%s, maxLength=%d]".formatted(property, maxLength)
+            );
+        }
+
         if (minLength > maxLength) {
             throw new IllegalArgumentException(
                     "minLength must not be greater than maxLength [property=%s, minLength=%d, maxLength=%d]".formatted(
