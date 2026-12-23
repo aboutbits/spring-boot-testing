@@ -224,6 +224,19 @@ class ValidationAssertTest {
 
     }
 
+    public record ParameterWithEmptySize(
+            @Size(max = 0) String value
+    ) {
+
+    }
+
+    public record ParameterWithUpToEightCharacterPassword(
+            @ValidPassword(minLength = 0, maxLength = 8)
+            String password
+    ) {
+
+    }
+
     @Test
     @SuppressWarnings("checkstyle:MethodLength")
     void testWithBeanValidation() {
@@ -846,6 +859,115 @@ class ValidationAssertTest {
             // then
             assertThatCode(
                     () -> sut.validPassword("password", 8, 8)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    class NegativeSizesAndLengths {
+        @Test
+        @DisplayName("When minSize is negative, then size min throws")
+        void when_min_size_is_negative_then_size_min_throws() {
+            // given
+            var parameter = new ParameterWithFixedSize("abcd");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation().size("value");
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.min(-1) // when
+            ).withMessage("minSize must not be negative [property=value, minSize=-1]");
+        }
+
+        @Test
+        @DisplayName("When maxSize is negative, then size max throws")
+        void when_max_size_is_negative_then_size_max_throws() {
+            // given
+            var parameter = new ParameterWithFixedSize("abcd");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation().size("value");
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.max(-1) // when
+            ).withMessage("maxSize must not be negative [property=value, maxSize=-1]");
+        }
+
+        @Test
+        @DisplayName("When minSize is negative, then size minMax throws")
+        void when_min_size_is_negative_then_size_min_max_throws() {
+            // given
+            var parameter = new ParameterWithFixedSize("abcd");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation().size("value");
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.minMax(-2, 5) // when
+            ).withMessage("minSize must not be negative [property=value, minSize=-2]");
+        }
+
+        @Test
+        @DisplayName("When maxSize is negative, then size minMax throws")
+        void when_max_size_is_negative_then_size_min_max_throws() {
+            // given
+            var parameter = new ParameterWithFixedSize("abcd");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation().size("value");
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.minMax(0, -1) // when
+            ).withMessage("maxSize must not be negative [property=value, maxSize=-1]");
+        }
+
+        @Test
+        @DisplayName("When minSize and maxSize are zero, then size minMax passes")
+        void when_min_size_and_max_size_are_zero_then_size_min_max_passes() {
+            // given
+            var parameter = new ParameterWithEmptySize("");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.size("value").minMax(0, 0)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("When minLength is negative, then validPassword throws")
+        void when_min_length_is_negative_then_valid_password_throws() {
+            // given
+            var parameter = new ParameterWithFixedLengthPassword("passwor1");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.validPassword("password", -1, 8) // when
+            ).withMessage("minLength must not be negative [property=password, minLength=-1]");
+        }
+
+        @Test
+        @DisplayName("When maxLength is negative, then validPassword throws")
+        void when_max_length_is_negative_then_valid_password_throws() {
+            // given
+            var parameter = new ParameterWithFixedLengthPassword("passwor1");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(
+                    () -> sut.validPassword("password", 0, -1) // when
+            ).withMessage("maxLength must not be negative [property=password, maxLength=-1]");
+        }
+
+        @Test
+        @DisplayName("When minLength is zero, then validPassword passes")
+        void when_min_length_is_zero_then_valid_password_passes() {
+            // given
+            var parameter = new ParameterWithUpToEightCharacterPassword("passwor1");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.validPassword("password", 0, 8)
                             .isCompliant() // when
             ).doesNotThrowAnyException();
         }
