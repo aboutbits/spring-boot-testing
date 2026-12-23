@@ -25,6 +25,8 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
 
         @CheckReturnValue
         public V min(long minSize) {
+            checkNotNegative("minSize", minSize);
+
             parent.addRule(
                     new Rule(property, SizeLessThanValueSource.class, minSize)
             );
@@ -33,6 +35,8 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
 
         @CheckReturnValue
         public V max(long maxSize) {
+            checkNotNegative("maxSize", maxSize);
+
             parent.addRule(
                     new Rule(property, SizeGreaterThanValueSource.class, maxSize)
             );
@@ -41,6 +45,19 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
 
         @CheckReturnValue
         public V minMax(long minSize, long maxSize) {
+            checkNotNegative("minSize", minSize);
+            checkNotNegative("maxSize", maxSize);
+
+            if (minSize > maxSize) {
+                throw new IllegalArgumentException(
+                        "minSize must not be greater than maxSize [property=%s, minSize=%s, maxSize=%s]".formatted(
+                                property,
+                                minSize,
+                                maxSize
+                        )
+                );
+            }
+
             parent.addRule(
                     new Rule(property, SizeLessThanValueSource.class, minSize)
             );
@@ -48,6 +65,14 @@ public interface SizeRule<V extends BaseRuleBuilder<?>> extends ValidationRulesD
                     new Rule(property, SizeGreaterThanValueSource.class, maxSize)
             );
             return parent;
+        }
+
+        private void checkNotNegative(String boundName, long size) {
+            if (size < 0) {
+                throw new IllegalArgumentException(
+                        "%s must not be negative [property=%s, %s=%s]".formatted(boundName, property, boundName, size)
+                );
+            }
         }
     }
 }
