@@ -919,6 +919,34 @@ class ValidationAssertTest {
         }
 
         @Test
+        @DisplayName("When minSize is zero, then size min passes")
+        void when_min_size_is_zero_then_size_min_passes() {
+            // given
+            var parameter = new ParameterWithEmptySize("");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.size("value").min(0)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("When maxSize is zero, then size max passes")
+        void when_max_size_is_zero_then_size_max_passes() {
+            // given
+            var parameter = new ParameterWithEmptySize("");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.size("value").max(0)
+                            .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+
+        @Test
         @DisplayName("When minSize and maxSize are zero, then size minMax passes")
         void when_min_size_and_max_size_are_zero_then_size_min_max_passes() {
             // given
@@ -969,6 +997,19 @@ class ValidationAssertTest {
             assertThatCode(
                     () -> sut.validPassword("password", 0, 8)
                             .isCompliant() // when
+            ).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("When minLength and maxLength are zero, then validPassword does not throw")
+        void when_min_length_and_max_length_are_zero_then_valid_password_does_not_throw() {
+            // given
+            var parameter = new ParameterWithUpToEightCharacterPassword("passwor1");
+            var sut = assertThatValidation().of(parameter).usingBeanValidation();
+
+            // then
+            assertThatCode(
+                    () -> sut.validPassword("password", 0, 0) // when
             ).doesNotThrowAnyException();
         }
     }
